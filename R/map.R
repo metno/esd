@@ -178,7 +178,7 @@ map.default <- function(x,...,FUN='mean',it=NULL,is=NULL,new=FALSE,
                         colbar= list(pal=NULL,rev=FALSE,n=10,breaks=NULL,pos=0.05,
                                      show=TRUE,type="p",cex=2,h=0.6,v=1),
                         type=c("fill","contour"),gridlines=FALSE,cex=2,
-                        lonR=NULL,latR=NULL,axiR=NULL,style='plain',
+                        lonR=NULL,latR=NULL,axiR=90,style='plain',
                         col_contour="grey70", breaks_contour=NULL,
                         verbose=FALSE,plot=TRUE,add=FALSE,useRaster=TRUE) {
   
@@ -264,7 +264,7 @@ map.matrix <- function(x,...,it=NULL,is=NULL,new=FALSE,projection="lonlat",
                        colbar= list(pal=NULL,rev=FALSE,n=10,breaks=NULL,
                                     pos=0.05,show=TRUE,type="p",cex=2,h=0.6,v=1),
                        type=c("fill","contour"),gridlines=FALSE,
-                       lonR=NULL,latR=NULL,axiR=NULL,verbose=FALSE,
+                       lonR=NULL,latR=NULL,axiR=90,verbose=FALSE,
                        ip=1,plot=TRUE) {
   
   ## If x is provided, map only x...
@@ -318,7 +318,7 @@ map.matrix <- function(x,...,it=NULL,is=NULL,new=FALSE,projection="lonlat",
 #                            colbar= list(pal=NULL,rev=FALSE,n=10,breaks=NULL,
 #                                         pos=0.05,show=TRUE,type="p",cex=2,h=0.6,v=1),
 #                            type=c("fill","contour"),gridlines=FALSE,
-#                            lonR=NULL,latR=NULL,axiR=NULL,verbose=FALSE,
+#                            lonR=NULL,latR=NULL,axiR=90,verbose=FALSE,
 #                            ip=1,plot=TRUE) {
 #   if (verbose) print('map.data.frame')
 #   #par0 <- par(no.readonly = TRUE) # save default, for resetting...
@@ -343,7 +343,7 @@ map.array <- function(x,...,FUN='mean',ip=NULL,is=NULL,new=FALSE,
                       colbar=list(col=NULL,rev=FALSE,breaks=NULL,pos=0.05,
                                   srt=45,show=TRUE,type="r",cex=2,h=0.6,v=1),
                       type=c("fill","contour"),gridlines=FALSE,
-                      lonR=NULL,latR=NULL,axiR=NULL,verbose=FALSE,plot=TRUE) {
+                      lonR=NULL,latR=NULL,axiR=90,verbose=FALSE,plot=TRUE) {
   if (verbose) print('map.array')
   #par0 <- par(no.readonly = TRUE) # save default, for resetting...
   if (!is.null(is)) x <- subset(x,is=is)  # if is is set, then call subset
@@ -386,7 +386,7 @@ map.comb <- function(x,...,it=NULL,is=NULL,new=FALSE,projection="lonlat",
                                  srt=45,pos=0.05,show=TRUE,type="p",
                                  cex=2,h=0.6,v=1),
                      type=c("fill","contour"),gridlines=FALSE,
-                     lonR=NULL,latR=NULL,axiR=NULL,verbose=FALSE,
+                     lonR=NULL,latR=NULL,axiR=90,verbose=FALSE,
                      ip=1,plot=TRUE) {
   if (verbose) {print('map.comb'); print(class(x))}
   par0 <- par(no.readonly = TRUE) # save default, for resetting...
@@ -417,7 +417,7 @@ map.eof <- function(x,...,it=NULL,is=NULL,new=FALSE,projection="lonlat",what="eo
                     colbar=list(pal=NULL,rev=FALSE,n=10,breaks=NULL,
                                 srt=45,pos=0.05,show=FALSE,type="p",cex=2,h=0.6,v=1),
                     type=c("fill","contour"),gridlines=FALSE,
-                    lonR=NULL,latR=NULL,axiR=NULL,verbose=FALSE,
+                    lonR=NULL,latR=NULL,axiR=90,verbose=FALSE,
                     ip=1,cex=1,anomaly=FALSE,plot=TRUE) {
   
   if (verbose) print('map.eof')
@@ -509,7 +509,7 @@ map.ds <- function(x,...,it=NULL,is=NULL,new=FALSE,projection="lonlat",
                    colbar=list(pal=NULL,rev=FALSE,n=10,breaks=NULL,
                                srt=45,pos=0.05,show=TRUE,type="p",cex=2,h=0.6,v=1),
                    type=c("fill","contour"),gridlines=FALSE,
-                   lonR=NULL,latR=NULL,axiR=NULL,verbose=FALSE,plot=TRUE) {
+                   lonR=NULL,latR=NULL,axiR=90,verbose=FALSE,plot=TRUE) {
   if (verbose) print('map.ds')
   par0 <- par(no.readonly = TRUE) # save default, for resetting...
   stopifnot(inherits(x,'ds'))
@@ -610,7 +610,7 @@ map.field <- function(x,...,FUN='mean',it=NULL,is=NULL,new=FALSE,
                       colbar= list(pal=NULL,rev=FALSE,n=10,breaks=NULL,
                                    pos=0.05,show=TRUE,type="p",cex=2,h=0.6,v=1),
                       type=c("fill","contour"),gridlines=FALSE,
-                      lonR=NULL,latR=NULL,axiR=NULL,verbose=FALSE,
+                      lonR=NULL,latR=NULL,axiR=90,verbose=FALSE,
                       na.rm=TRUE,plot=TRUE,add=TRUE) {
   
   stopifnot(inherits(x,'field'))
@@ -726,7 +726,7 @@ map.corfield <- function(x,...,it=NULL,is=NULL,new=FALSE,projection="lonlat",
                                       breaks=seq(-1,1,by=0.05),pos=0.05,show=TRUE,
                                       type="p",cex=2,h=0.6,v=1),
                          type=c("fill","contour"),gridlines=FALSE,
-                         lonR=NULL,latR=NULL,axiR=NULL,verbose=FALSE,plot=TRUE) {
+                         lonR=NULL,latR=NULL,axiR=90,verbose=FALSE,plot=TRUE) {
   
   if (verbose) print("map.corfield")
   stopifnot(inherits(x,'corfield'))
@@ -789,7 +789,7 @@ map.trend <- function(x,...,it=NULL,is=NULL,new=FALSE,projection="lonlat",
                       colbar= list(pal=NULL,rev=FALSE,n=10,breaks=NULL,
                                    pos=0.05,show=TRUE,type="p",cex=2,h=0.6,v=1),
                       type=c("fill","contour"),gridlines=FALSE,
-                      lonR=NULL,latR=NULL,axiR=NULL,verbose=FALSE,plot=TRUE) {
+                      lonR=NULL,latR=NULL,axiR=90,verbose=FALSE,plot=TRUE) {
   if (verbose) print('map.trend')
   stopifnot(inherits(x,'field'),inherits(x,'trend'))
   par0 <- par(no.readonly = TRUE) # save default, for resetting...
@@ -853,7 +853,7 @@ map.pca <- function(x,...,it=NULL,is=NULL,ip=1,new=FALSE,projection="lonlat",
                     type=c("fill","contour"),gridlines=FALSE,
                     #cex.axis=1,cex.main=1,cex.lab=1,
                     #add=FALSE,fig=c(0,1,0.05,0.95),
-                    lonR=NULL,latR=NULL,axiR=NULL,verbose=FALSE,plot=TRUE) {
+                    lonR=NULL,latR=NULL,axiR=90,verbose=FALSE,plot=TRUE) {
   ##
   if (verbose) print(paste('map.pca',FUN))
   par0 <- par(no.readonly = TRUE) # save default, for resetting...
@@ -930,7 +930,7 @@ map.cca <- function(x,...,ip=1,it=NULL,is=NULL,new=FALSE,projection="lonlat",
                     colbar2= NULL,
                     fig1=NULL,fig2=NULL,add=FALSE,
                     type=c("fill","contour"),gridlines=FALSE,
-                    lonR=NULL,latR=NULL,axiR=NULL,cex=2,
+                    lonR=NULL,latR=NULL,axiR=90,cex=2,
                     plot=TRUE,verbose=FALSE) {
   if (verbose) print('map.cca')
   

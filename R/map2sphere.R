@@ -15,6 +15,11 @@ map2sphere <- function(x,it=NULL,is=NULL,new=TRUE,style="plain",
   if (!is.null(it) | !is.null(is)) x <- subset(x,it=it,is=is,verbose=verbose)
   
   x0 <- x
+  if (par()$bg=="black") {
+    par(fg = "white", col = "white", col.axis = "white",col.lab = "white",  
+                             col.main = "white", col.sub = "white")
+    col.cex <- 'grey90'
+  } else col.cex <- 'grey30'
   ## KMP 2024-08-09: Apply xlim and ylim to the data by using subset
   if (!is.null(xlim) | !is.null(ylim)) x <- subset(x, is=list(lon=xlim, lat=ylim))
   
@@ -110,7 +115,7 @@ map2sphere <- function(x,it=NULL,is=NULL,new=TRUE,style="plain",
   # Remove grid boxes with missing data:
   ok <- is.finite(map)
   #print(paste(sum(ok)," valid grid point"))
-  lonxy <- lonxy[ok]; latxy <- latxy[ok]; map <- map[ok]
+  lonxy <- lonxy[ok]; latxy <- latxy[ok]; map0 <- map; map <- map[ok]
 
   # Define the grid box boundaries:
   dlon <- min(abs(diff(lon)),na.rm=TRUE); dlat <- min(abs(diff(lat)),na.rm=TRUE)
@@ -124,7 +129,7 @@ map2sphere <- function(x,it=NULL,is=NULL,new=TRUE,style="plain",
                                    stereographic=stereographic, mask_horizon=mask_horizon)
   X <- xy_gridboxes$X
   Y <- xy_gridboxes$Y
-  Visible <- apply(xy_gridboxes$visible, 2, all)
+  visible <- apply(xy_gridboxes$visible, 2, all)
   
   # Define colour palette:
   if (verbose) print('colbar...')
@@ -189,16 +194,15 @@ map2sphere <- function(x,it=NULL,is=NULL,new=TRUE,style="plain",
                 ylim=ylim, xlab="", ylab="", main=main)
   
   # plot the grid boxes, but only the gridboxes facing the view point:
-  if (verbose) print('Visible grid boxes')
-  X <- X[,Visible]; Y <- Y[,Visible]
-  index <- index[Visible]
+  if (verbose) print('visible grid boxes')
+  X <- X[,visible]; Y <- Y[,visible]
+  index <- index[visible]
   
   ## REB 2020-01-26
   if (style=='night') {
     if (verbose) print('Add night-day shading')
     ## Add shadow effect to colours
-    brightness <- cos(pi*Lon[1,Visible]/180 - pi*lonR/180)
-    
+    brightness <- sin(pi*Lon[1,visible]/180 - pi*lonR/180)
   } else brightness <- rep(1,length(index))
   alpha <- rep(1,length(index))
   
@@ -223,7 +227,7 @@ map2sphere <- function(x,it=NULL,is=NULL,new=TRUE,style="plain",
   
   ## ADD CONTOURS IF REQUESTED
   if (sum(is.element(tolower(type),'contour'))>0) {
-    map_contour <- map
+    map_contour <- map0
     dim(map_contour) <- c(length(lon), length(lat))
     attr(map_contour, "longitude") <- lon
     attr(map_contour, "latitude") <- lat
@@ -257,7 +261,7 @@ map2sphere <- function(x,it=NULL,is=NULL,new=TRUE,style="plain",
               min(ylim,na.rm=TRUE) + dy/2,
               colbar$breaks,horiz=TRUE,pch=21,v=colbar$v,h=colbar$h,
               col=colbar$col,cex=2,cex.lab=colbar$cex.lab,
-              cex.axis=colbar$cex.axis,srt=colbar$srt,
+              cex.axis=colbar$cex.axis,srt=colbar$srt,col.cex=col.cex,
               type=colbar$type,verbose=FALSE,vl=1,border=FALSE)
     } else {
       if (verbose) print("regular colbar")
@@ -282,12 +286,13 @@ map2sphere <- function(x,it=NULL,is=NULL,new=TRUE,style="plain",
   }
   text.sub <- eval(parse(text=paste('expression(',text.sub,')')))
   if(length(text.sub)>0) {
+    text.sub <- sub('~','',text.sub)
     if(grepl("top", pos)) text(min(X)+diff(range(X))*0.0, max(Y)+diff(range(Y))*0.01,
-           text.sub, cex=colbar$cex.sub, pos=4) else 
+           text.sub, cex=colbar$cex.sub, pos=4,col=col.cex) else 
              text(min(X)+diff(range(X))*0.0, min(Y)-diff(range(Y))*0.05,
-                  text.sub, cex=colbar$cex.sub, pos=4)
+                  text.sub, cex=colbar$cex.sub, pos=4,col=col.cex)
   }
-  result <- data.frame(x=colMeans(X),y=colMeans(Y),z=c(map[Visible]))
+  result <- data.frame(x=colMeans(X),y=colMeans(Y),z=c(map[visible]))
   Z <- result
   attr(Z,'longitude') <- X
   attr(Z,'latitude') <- Y

@@ -27,9 +27,12 @@
 #' 
 #' @export
 col.bar <- function(xleft,ybottom,xright,ytop,breaks,horiz=TRUE,
-                    srt=45,pch=15,v=1,h=1,col=col,cex=5,cex.lab=0.6,
+                    srt=45,pch=15,v=1,h=1,col=col,cex=5,cex.lab=0.6,col.cex='grey30',
                     cex.axis=0.9,type="r",verbose=FALSE,vl=0.5,border="black",...) {
   if (verbose) print('col.bar')
+  if (par()$bg=="black") 
+    par(fg = "white", col = "white", col.axis = "white",col.lab = "white",  
+        col.main = "white", col.sub = "white")
   
   if(horiz) {
     ymid <- 0.5*(ybottom + ytop)
@@ -52,7 +55,7 @@ col.bar <- function(xleft,ybottom,xright,ytop,breaks,horiz=TRUE,
     } else ii <- (1:n)%%round(n/10) == 1
     xtext <- c(xmid, max(xmid) + diff(xmid)[length(xmid)-1])
     text(xtext[ii]-dm, rep(ybottom,n)[ii]+db, round(breaks,2)[ii],cex=cex.axis, 
-         col='grey30', srt=srt)
+         col=col.cex, srt=srt)
   } else {
     xmid <- 0.5*(xleft + xright)
     n <- length(breaks)
@@ -74,7 +77,7 @@ col.bar <- function(xleft,ybottom,xright,ytop,breaks,horiz=TRUE,
     } else ii <- (1:n)%%round(n/10) == 1
     ytext <- c(ymid, max(ymid) + diff(ymid)[length(ymid)-1])
     text(rep(xright,n)[ii]+db, ytext[ii]-dm, round(breaks,2)[ii],
-         cex=cex.axis, col='grey30', srt=srt)
+         cex=cex.axis, col=col.cex, srt=srt)
   }
   invisible(list(mids=xmid,col=col,breaks=breaks))
 }
@@ -314,75 +317,75 @@ colscal <- function(n=14,pal="t2m",rev=FALSE,alpha=NULL,test=FALSE,verbose=FALSE
   ## Palettes for seNorge
   #R	G	B
   t2m.seNorge <- c(0,   0, 153,
-                0,  25, 255,
-                0, 153, 255,
-                64, 204, 255,
-                128, 235, 255,
-                179, 255, 255,
-                217, 255, 255,
-                255, 255, 190,
-                255, 255,  64,
-                255, 230,  77,
-                255, 179,   0,
-                255, 102,   0,
-                255, 25,    0,	
-                204,  0,    0)	
+                   0,  25, 255,
+                   0, 153, 255,
+                   64, 204, 255,
+                   128, 235, 255,
+                   179, 255, 255,
+                   217, 255, 255,
+                   255, 255, 190,
+                   255, 255,  64,
+                   255, 230,  77,
+                   255, 179,   0,
+                   255, 102,   0,
+                   255, 25,    0,	
+                   204,  0,    0)	
   dim(t2m.seNorge) <- c(3,14)
   
   precip.seNorge <- c(229, 229, 229,
-                217, 255, 255,
-                179, 255, 255,
-                128, 235, 255,
-                64, 204, 255,
-                0, 153, 255,
-                0, 25, 255,
-                0, 0, 153)
+                      217, 255, 255,
+                      179, 255, 255,
+                      128, 235, 255,
+                      64, 204, 255,
+                      0, 153, 255,
+                      0, 25, 255,
+                      0, 0, 153)
   dim(precip.seNorge) <- c(3,8)
-
+  
   ## Palettes for Klima i Norge 2100
   t2m.kin2100 <- c(15,	0,	5,
-            66,	1,	20,
-            103,	0,	31,
-            178,	24,	43,
-            214,	96,	77,
-            244,	165,	130,
-            253,	219,	199,
-            247,	247,	247,
-            209,	229,	240,
-            146,	197,	222,
-            67,	147,	195,
-            33,	102,	172,
-            5,	48,	97)
+                   66,	1,	20,
+                   103,	0,	31,
+                   178,	24,	43,
+                   214,	96,	77,
+                   244,	165,	130,
+                   253,	219,	199,
+                   247,	247,	247,
+                   209,	229,	240,
+                   146,	197,	222,
+                   67,	147,	195,
+                   33,	102,	172,
+                   5,	48,	97)
   dim(t2m.kin2100) <- c(3,13)
   
   precip.kin2100 <- c(69,	80,	138,
-            64,	106,	168,
-            52,	132,	201,
-            26,	160,	237,
-            106,	187,	217,
-            156,	214,	193,
-            181,	222,	159,
-            199,	224,	123,
-            255,	236,	191,
-            230,	201,	145,
-            204,	170,	102,
-            143,	109,	40,
-            110,	79,	18)
+                      64,	106,	168,
+                      52,	132,	201,
+                      26,	160,	237,
+                      106,	187,	217,
+                      156,	214,	193,
+                      181,	222,	159,
+                      199,	224,	123,
+                      255,	236,	191,
+                      230,	201,	145,
+                      204,	170,	102,
+                      143,	109,	40,
+                      110,	79,	18)
   dim(precip.kin2100) <- c(3,13)
   
   dpr.kin2100 <- c(84,	48,	5,
-             140,	81,	10,
-             191,	129,	45,
-             223,	194,	125,
-             246,	232,	195,
-             245,	245,	245,
-             199,	234,	229,
-             128,	205,	193,
-             53,	151,	143,
-             1,	102,	94,
-             0,	60,	48)
+                   140,	81,	10,
+                   191,	129,	45,
+                   223,	194,	125,
+                   246,	232,	195,
+                   245,	245,	245,
+                   199,	234,	229,
+                   128,	205,	193,
+                   53,	151,	143,
+                   1,	102,	94,
+                   0,	60,	48)
   dim(dpr.kin2100) <- c(3,11)
-
+  
   # https://www.ipcc.ch/site/assets/uploads/2019/04/IPCC-visual-style-guide.pdf
   t2m.IPCC <- c(103, 0, 31,
                 178, 24, 43,
@@ -422,7 +425,7 @@ colscal <- function(n=14,pal="t2m",rev=FALSE,alpha=NULL,test=FALSE,verbose=FALSE
     b <- approx(precip.IPCC[3,],n=n)$y/255
     col <- rgb(r,g,b,alpha)
   } else if ( (pal[1]=="bwr") | (pal[1]=="slp") | (pal[1]=="mslp") |
-       (pal[1]=="pressure") ) {
+              (pal[1]=="pressure") ) {
     r <- exp(s*(x - r0)^2)^0.5 * c(seq(0,1,length=n1),rep(1,n2))
     g <- exp(sg*(x - g0)^2)^2
     b <- exp(s*(x - b0)^2)^0.5 * c(rep(1,n2),seq(1,0,length=n1))

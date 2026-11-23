@@ -58,34 +58,65 @@ spell.default <- function(x,threshold,upper=NULL,verbose=FALSE,...) {
   ## Simpler algorithm for spell duration statistics
   t0 <- Sys.time()
   if (verbose) print(paste('spell.default - threshold=',threshold))
-  xgt <- coredata(x >= threshold)
-  nt <- length(x)
-  ## t is time index and y holds the length of spell length
-  t <- rep(NA,nt); y <- matrix(rep(NA,2*nt),nt,2)
-  t[1] <- index(x)[1]
-  ie <- 1; ii <- 1; L <- 0; 
-  if (verbose) print(table(xgt))
-  for (i in 1:length(xgt)) {
-    if (is.finite(x[i]) & is.finite(xgt[i]) & is.finite(xgt[ii])) { 
-      L <- L + 1 ## Increment the spell length counter if there is valid data
-      ## Check for changed from above to below or the other way - store the length
-      ## of spell
-      if (verbose) print(paste('i=',i,'#event=',ie,'ii=',ii,year(x[i]),x[i],xgt[i],L))
-      if (xgt[i] != xgt[ii]) {
-        if (verbose) print('...')
-        ## Copy L into either wet or dry event
-        y[ie,c(!xgt[i],xgt[i])] <- L
-        t[ie] <- index(x)[i]
-        if (is.na(L)) t[ie] <- NA
-        L <- 0       ## Reset spell length counter
-        ie <- ie + 1 ## Increment the event counter
-      }
-    } else L <- NA ## Set L to missing if there is missing data  
-    ii <- i
+  #xgt <- coredata(x >= threshold)
+  # nt <- length(x)
+  # ## t is time index and y holds the length of spell length
+  # t <- rep(NA,nt); y <- matrix(rep(NA,2*nt),nt,2)
+  # t[1] <- index(x)[1]
+  # ie <- 1; ii <- 1; L <- 0; 
+  # if (verbose) print(table(xgt))
+  # for (i in 1:length(xgt)) {
+  #   if (is.finite(x[i]) & is.finite(xgt[i]) & is.finite(xgt[ii])) { 
+  #     L <- L + 1 ## Increment the spell length counter if there is valid data
+  #     ## Check for changed from above to below or the other way - store the length
+  #     ## of spell
+  #     if (verbose) print(paste('i=',i,'#event=',ie,'ii=',ii,year(x[i]),x[i],xgt[i],L))
+  #     if (xgt[i] != xgt[ii]) {
+  #       if (verbose) print('...')
+  #       ## Copy L into either wet or dry event
+  #       y[ie,c(!xgt[i],xgt[i])] <- L
+  #       t[ie] <- index(x)[i]
+  #       if (is.na(L)) t[ie] <- NA
+  #       L <- 0       ## Reset spell length counter
+  #       ie <- ie + 1 ## Increment the event counter
+  #     }
+  #   } else L <- NA ## Set L to missing if there is missing data  
+  #   ii <- i
+  # }
+  ## REB 2026-11-19. Use rle rather than the code above
+  ## Calculate logical vector and run lengths
+  xgt <- c(coredata(x)) >= threshold
+  Y <- rle(xgt)
+  n_runs <- length(Y$lengths)
+  
+  ## Find start and end indices of each run in x
+  end_idx <- cumsum(Y$lengths)
+  start_idx <- end_idx - Y$lengths + 1
+  
+  ## Build the 2-column matrix matching original structure (Col 1: >= threshold, Col 2: < threshold)
+  y <- matrix(NA, nrow = n_runs, ncol = 2)
+  above <- which(Y$values)
+  below <- which(!Y$values)
+  
+  y[above, 1] <- Y$lengths[above]
+  y[below, 2] <- Y$lengths[below]
+  
+  ## Invalidate spells immediately adjacent to NA runs (mimicking original loop's NA behavior)
+  na_runs <- which(is.na(Y$values))
+  if (length(na_runs) > 0) {
+    adj_runs <- unique(c(na_runs - 1, na_runs + 1))
+    adj_runs <- adj_runs[adj_runs >= 1 & adj_runs <= n_runs]
+    y[adj_runs, ] <- NA
   }
-  y <- y[1:ie,]; t <- t[1:ie]; t[1] <- NA; t[ie] <- NA
-  good <- is.finite(t) 
-  y <- zoo(y[good,],order.by=as.Date(t)[good])
+  
+  ## Assign timestamps (e.g., end of spell, matching original t[ie] <- index(x)[i])
+  t <- index(x)[end_idx]
+  
+  ## Censor first and last incomplete spells (and remove NA rows)
+  t[c(1, n_runs)] <- NA
+  good <- is.finite(t) & (rowSums(!is.na(y)) > 0)
+  
+  y <- zoo(y[good, , drop = FALSE], order.by = as.Date(t)[good])
   
   if (is.T(x)) {
     attr(y,'variable') <-  c("warm","cold") 
@@ -426,6 +457,8 @@ exceedance.field <- function(x,threshold=1,FUN='mean',...) {
 #' @export hist.spell
 hist.spell <- function(x,family='geom',...) {
   n <- seq(0,ceiling(max(c(abs(x)),na.rm=TRUE))+1,by=1)
+  args <- list(...)
+  log <- args$log; if (is.null(log)) log <- ""
   hh <- hist(x[,1],breaks=n,plot=FALSE)
   hl <- hist(abs(x[,2]),breaks=n,plot=FALSE)
   
@@ -450,15 +483,15 @@ hist.spell <- function(x,family='geom',...) {
   main=paste(attr(x,'location')[1],spelltype,'spell duration')
   par(bty="n")
   plot(hh$mids,hh$density,type="s",col=col[1],lwd=3,
-       ylab="",xlab="days",main=main,
+       ylab="",xlab="days",main=main,log=log, xlim=args$xlim,ylim=args$ylim,
        sub=paste("threshold=",attr(x,'threshold'),attr(x,'threshold.unit')))
   lines(hl$mids,hl$density,type="s",col=col[2],lwd=3)
   lines(n,dh,col=col[1],lty=2)
   lines(n,dl,col=col[2],lty=2)
   
-  par(xaxt="n",yaxt="n",bty="n",fig=c(0.5,0.95,0.5,0.95),new=TRUE)
-  plot(c(0,1),c(0,1),type="n",xlab="",ylab="")
-  legend(0.1,0.9,runs,col=col,lty=1,lwd=3,bty="n")
+  # par(xaxt="n",yaxt="n",bty="n",fig=c(0.5,0.95,0.5,0.95),new=TRUE)
+  # plot(c(0,1),c(0,1),type="n",xlab="",ylab="")
+  legend('topright',runs,col=col,lty=1,lwd=3,bty="n")
   
 }
 
