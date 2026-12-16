@@ -281,16 +281,27 @@ trend.zoo.multi <- function(x,result="trend",model="y ~ t",verbose=FALSE,...) {
 trend.coef <- function(x,...) {
   
   if (!is.null(dim(x))) {
-  ## If x has many dimensions then carry out this function for each time series
-    y <- apply(x,2,'trend.coef')
+    ## Iterate over columns while preserving the zoo/xts index
+    y <- sapply(seq_len(ncol(x)), function(i) trend.coef(x[, i], ...))
+    names(y) <- colnames(x)
     return(y)
   }
-  if (is.zoo(x)) x <- coredata(x)
-  if (sum(is.finite(x)) <= 3) return(NA)
-  if (sum(!is.finite(x))>0) x[!is.finite(x)] <- NA
-  t <- 1:length(x)
-  model <- lm(x ~ t)
-  y <- c(model$coefficients[2]*10)
+  
+  vals <- coredata(x)
+  if (sum(is.finite(vals)) <= 3) return(NA)
+  if (sum(!is.finite(vals)) > 0) vals[!is.finite(vals)] <- NA
+  idx <- index(x)
+  if (inherits(idx, "Date")) {
+    t_decades <- as.numeric(idx) / 3652.5
+  } else if (inherits(idx, "POSIXt")) {
+    t_decades <- as.numeric(idx) / (3652.5 * 86400)
+  } else {
+    # Numeric years or zoo::yearmon
+    t_decades <- as.numeric(idx) / 10
+  }
+  
+  model <- lm(vals ~ t_decades)
+  y <- c(model$coefficients[2])
   names(y) <- c("trend.coefficients")
   return(y)
 }
@@ -302,8 +313,18 @@ trend.err <- function(x,...) {
   if (sum(is.finite(x)) <= 3) return(NA)
   x[!is.finite(x)] <- NA
   t <- 1:length(x)
-  model <- lm(x ~ t)
-  y <- c(summary(model)$coefficients[4]*10)
+  idx <- index(x)
+  if (inherits(idx, "Date")) {
+    t_decades <- as.numeric(idx) / 3652.5
+  } else if (inherits(idx, "POSIXt")) {
+    t_decades <- as.numeric(idx) / (3652.5 * 86400)
+  } else {
+    # Numeric years or zoo::yearmon
+    t_decades <- as.numeric(idx) / 10
+  }
+  
+  model <- lm(coredata(x) ~ t_decades)
+  y <- c(summary(model)$coefficients[2,2])
   names(y) <- c("trend.standard.error")
   return(y)
 }

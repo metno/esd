@@ -204,6 +204,7 @@ map2sphere <- function(x,it=NULL,is=NULL,new=TRUE,style="plain",
     ## Add shadow effect to colours
     brightness <- sin(pi*Lon[1,visible]/180 - pi*lonR/180)
   } else brightness <- rep(1,length(index))
+  
   alpha <- rep(1,length(index))
   
   if (verbose) {
